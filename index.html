@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#2AABEE">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="n.me — Современный мессенджер с уникальными юзернеймами, профилями, медиа, группами, реакциями, голосовыми сообщениями, темами и поиском">
+    <meta name="keywords" content="мессенджер, чат, общение, группы, истории, реакции, telegram, whatsapp">
+    <title>n.me — Мессенджер</title>
+    <style>
+        /* ============================================================
+           ====================== ROOT ПЕРЕМЕННЫЕ =====================
+           ============================================================ */
+        :root {
+            --bg: #E8ECEF; --bg2: #ffffff; --bg3: #f0f2f5; --bg4: #e4e7eb;
+            --text: #000000; --text2: #707579; --text3: #A0A0A0; --text4: #C0C0C0;
+            --border: #E0E0E0; --border2: #D0D0D0;
+            --accent: #2AABEE; --accent2: #4FC3F7; --accent3: #1C93D4;
+            --danger: #FF3B30; --danger2: #FF6B6B;
+            --success: #34C759; --success2: #50E87C;
+            --warning: #FF9500; --warning2: #FFB84D;
+            --premium: #FFD700; --premium2: #FFC107;
+            --bubble-sent: #2AABEE; --bubble-sent-text: #ffffff;
+            --bubble-recv: #ffffff; --bubble-recv-text: #000000;
+            --header: #2AABEE;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+            --shadow-xl: 0 20px 60px rgba(0,0,0,0.2);
+            --radius-xs: 6px; --radius-sm: 12px; --radius: 20px; --radius-lg: 28px;
+            --header-height: 56px; --input-height: 52px;
+            --sidebar-width: 360px;
+            --transition-fast: 0.15s; --transition: 0.25s; --transition-slow: 0.4s;
+            --font-xs: 11px; --font-sm: 13px; --font: 15px; --font-lg: 17px; --font-xl: 20px; --font-2xl: 24px;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0E1621; --bg2: #17212B; --bg3: #1E2C3A; --bg4: #253242;
+            --text: #E9E9E9; --text2: #8E8E93; --text3: #6D6D72; --text4: #4D4D52;
+            --border: #253242; --border2: #1E2C3A;
+            --bubble-sent: #2AABEE; --bubble-sent-text: #ffffff;
+            --bubble-recv: #1E2C3A; --bubble-recv-text: #E9E9E9;
+            --header: #17212B;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.4);
+            --shadow-xl: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        [data-theme="midnight"] {
+            --bg: #000000; --bg2: #111111; --bg3: #1a1a1a; --bg4: #222222;
+            --text: #ffffff; --text2: #aaaaaa; --text3: #666666; --text4: #444444;
+            --border: #333333; --accent: #6366f1; --bubble-sent: #6366f1;
+            --bubble-recv: #1a1a1a; --bubble-recv-text: #ffffff; --header: #111111;
+        }
+
+        [data-theme="forest"] {
+            --bg: #1a2e1a; --bg2: #243624; --bg3: #2d422d; --bg4: #364e36;
+            --text: #e0e0e0; --text2: #a0b0a0; --text3: #6a7a6a; --text4: #4a5a4a;
+            --border: #3a4a3a; --accent: #4caf50; --bubble-sent: #4caf50;
+            --bubble-recv: #2d422d; --bubble-recv-text: #e0e0e0; --header: #243624;
+        }
+
+        /* ============================================================
+           ====================== СБРОС И БАЗА =======================
+           ============================================================ */
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        html, body { width:100%; height:100%; overflow:hidden; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: var(--font); line-height:1.5; color:var(--text); background:var(--bg);
+            -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+            user-select:none; -webkit-user-select:none; -webkit-overflow-scrolling:touch;
+            display:flex; justify-content:center; align-items:center;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        .app-container {
+            width:100%; max-width:1200px; height:100vh; height:100dvh;
+            background:var(--bg); display:flex; flex-direction:column; overflow:hidden;
+            box-shadow: var(--shadow-xl); position:relative;
+        }
+
+        /* ============================================================
+           ====================== АВТОРИЗАЦИЯ =========================
+           ============================================================ */
+        .auth-screen {
+            width:100%; height:100%; display:flex; flex-direction:column;
+            justify-content:center; align-items:center; padding:20px; overflow-y:auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            background-size: 400% 400%; animation: gradientShift 15s ease infinite;
+            position:relative; z-index:1;
+        }
+        @keyframes gradientShift {
+            0%{background-position:0% 50%} 25%{background-position:100% 0%}
+            50%{background-position:100% 100%} 75%{background-position:0% 100%}
+            100%{background-position:0% 50%}
+        }
+
+        .auth-card {
+            width:100%; max-width:440px; background:var(--bg2);
+            border-radius:var(--radius-lg); padding:40px 32px;
+            box-shadow: var(--shadow-xl); position:relative; z-index:1;
+            animation: cardAppear 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes cardAppear {
+            from{opacity:0;transform:translateY(40px) scale(0.9)}
+            to{opacity:1;transform:translateY(0) scale(1)}
+        }
+
+        .auth-logo {
+            width:100px; height:100px; border-radius:50%;
+            background:linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            color:white; display:flex; align-items:center; justify-content:center;
+            font-size:48px; margin:0 auto 20px;
+            box-shadow:0 15px 40px rgba(102,126,234,0.4);
+            animation: logoFloat 3s ease-in-out infinite, logoGlow 2s ease-in-out infinite;
+        }
+        @keyframes logoFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+        @keyframes logoGlow {
+            0%,100%{box-shadow:0 15px 40px rgba(102,126,234,0.4)}
+            50%{box-shadow:0 20px 60px rgba(240,147,251,0.6)}
+        }
+
+        .auth-title { font-size:32px; font-weight:900; color:var(--text); text-align:center; letter-spacing:-0.5px; }
+        .auth-subtitle { font-size:var(--font-sm); color:var(--text2); text-align:center; margin-top:6px; margin-bottom:28px; }
+
+        .auth-tabs { display:flex; background:var(--bg3); border-radius:14px; padding:4px; margin-bottom:28px; gap:4px; }
+        .auth-tab {
+            flex:1; padding:12px 16px; text-align:center; cursor:pointer;
+            border-radius:12px; font-weight:700; font-size:var(--font-sm);
+            color:var(--text2); position:relative; overflow:hidden;
+            transition:all var(--transition);
+        }
+        .auth-tab::before {
+            content:''; position:absolute; inset:0;
+            background:linear-gradient(135deg, #667eea, #764ba2);
+            opacity:0; transition:opacity var(--transition);
+        }
+        .auth-tab.active::before { opacity:1; }
+        .auth-tab span { position:relative; z-index:1; }
+        .auth-tab.active span { color:white; }
+
+        .input-group { margin-bottom:18px; position:relative; }
+        .input-group label { display:block; margin-bottom:6px; font-size:var(--font-sm); font-weight:600; color:var(--text2); }
+        .input-group input {
+            width:100%; padding:14px 18px; border:2px solid var(--border);
+            border-radius:var(--radius-sm); font-size:var(--font); background:var(--bg3);
+            color:var(--text); outline:none; transition:all var(--transition);
+        }
+        .input-group input:focus {
+            border-color:#667eea; box-shadow:0 0 0 4px rgba(102,126,234,0.15);
+            background:var(--bg2);
+        }
+
+        .auth-btn {
+            width:100%; padding:16px; margin-top:12px;
+            background:linear-gradient(135deg, #667eea, #764ba2);
+            color:white; border:none; border-radius:var(--radius-sm);
+            font-size:var(--font); font-weight:700; cursor:pointer;
+            transition:all var(--transition); position:relative; overflow:hidden;
+        }
+        .auth-btn:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(102,126,234,0.4); }
+        .auth-btn:active { transform:scale(0.96); }
+
+        .error-msg { color:var(--danger); font-size:var(--font-xs); margin-top:6px; display:none; }
+        .error-msg.show { display:block; animation:errorIn 0.3s ease; }
+        @keyframes errorIn { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:translateY(0)} }
+        .hidden { display:none !important; }
+
+        /* ============================================================
+           ====================== ЭКРАН ЧАТА ==========================
+           ============================================================ */
+        .chat-screen { display:none; flex:1; flex-direction:column; height:100%; }
+        .chat-screen.active { display:flex; }
+
+        .chat-header {
+            background:var(--header); color:white; padding:0 18px;
+            display:flex; justify-content:space-between; align-items:center;
+            height:var(--header-height); flex-shrink:0; z-index:100;
+            box-shadow:0 2px 12px rgba(0,0,0,0.15);
+        }
+        .header-left { display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+        .back-button { display:none; background:none; border:none; color:white; font-size:24px; cursor:pointer; padding:6px; }
+        .user-avatar {
+            width:42px; height:42px; min-width:42px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:700; font-size:18px; background:rgba(255,255,255,0.25);
+            overflow:hidden; cursor:pointer; position:relative;
+        }
+        .user-avatar img { width:100%; height:100%; object-fit:cover; }
+        .online-indicator { width:12px; height:12px; border-radius:50%; border:2px solid white; position:absolute; bottom:0; right:0; }
+        .online-indicator.online { background:var(--success); }
+        .online-indicator.offline { background:#ccc; }
+
+        .header-info { flex:1; min-width:0; cursor:pointer; }
+        .header-info h3 { font-size:var(--font); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .header-info .status-text { font-size:var(--font-xs); opacity:0.85; margin-top:1px; }
+
+        .header-actions { display:flex; align-items:center; gap:4px; }
+        .header-icon-btn {
+            background:none; border:none; color:white; width:38px; height:38px;
+            border-radius:50%; cursor:pointer; font-size:17px;
+            display:flex; align-items:center; justify-content:center;
+            transition:background var(--transition-fast); position:relative;
+        }
+        .header-icon-btn:hover { background:rgba(255,255,255,0.15); }
+        .header-icon-btn:active { transform:scale(0.9); }
+
+        /* ============================================================
+           ====================== ОСНОВНОЙ КОНТЕНТ ====================
+           ============================================================ */
+        .main-content { display:flex; flex:1; overflow:hidden; min-height:0; }
+
+        .sidebar {
+            width:var(--sidebar-width); max-width:var(--sidebar-width);
+            background:var(--bg2); border-right:1px solid var(--border);
+            display:flex; flex-direction:column; flex-shrink:0; z-index:10;
+        }
+        .sidebar-header { padding:14px 16px; background:var(--bg2); border-bottom:1px solid var(--border); flex-shrink:0; }
+        .sidebar-tabs { display:flex; gap:5px; margin-bottom:12px; }
+        .sidebar-tab {
+            flex:1; padding:9px 10px; border:none; border-radius:20px;
+            background:var(--bg3); cursor:pointer; font-size:var(--font-xs);
+            font-weight:700; color:var(--text2); white-space:nowrap;
+            transition:all var(--transition-fast);
+        }
+        .sidebar-tab.active { background:var(--accent); color:white; box-shadow:0 2px 8px rgba(42,171,238,0.3); }
+        .sidebar-tab:hover:not(.active) { background:var(--bg4); }
+
+        .search-container { position:relative; }
+        .search-container input {
+            width:100%; padding:11px 16px 11px 42px; border:none;
+            border-radius:22px; font-size:var(--font-sm); background:var(--bg3);
+            color:var(--text); outline:none; transition:all var(--transition-fast);
+        }
+        .search-container input:focus { background:var(--bg); box-shadow:0 0 0 2px var(--accent); }
+        .search-icon { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:16px; }
+
+        .chat-list { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+        .chat-item {
+            padding:12px 16px; cursor:pointer; display:flex; align-items:center;
+            gap:12px; transition:all var(--transition-fast); position:relative;
+        }
+        .chat-item:hover { background:var(--bg3); }
+        .chat-item.active { background:rgba(42,171,238,0.1); border-left:3px solid var(--accent); }
+
+        .chat-avatar {
+            width:54px; height:54px; min-width:54px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:700; font-size:22px;
+            background:linear-gradient(135deg, #667eea, #764ba2);
+            color:white; position:relative;
+        }
+        .chat-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+        .chat-info { flex:1; min-width:0; }
+        .chat-name { font-weight:600; font-size:var(--font); color:var(--text); display:flex; align-items:center; gap:4px; }
+        .chat-preview { font-size:var(--font-sm); color:var(--text3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px; }
+        .chat-meta { text-align:right; min-width:55px; }
+        .chat-time { font-size:var(--font-xs); color:var(--text3); margin-bottom:4px; }
+        .unread-badge {
+            background:var(--accent); color:white; padding:3px 8px;
+            border-radius:12px; font-size:11px; font-weight:700;
+            display:inline-block; min-width:22px; text-align:center;
+        }
+
+        /* ============================================================
+           ====================== ОБЛАСТЬ ЧАТА =======================
+           ============================================================ */
+        .chat-area { flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--bg); }
+        .empty-chat { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text3); gap:16px; text-align:center; padding:40px; }
+        .empty-chat-icon { font-size:80px; opacity:0.3; animation:float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+        .empty-chat h3 { font-size:var(--font-xl); font-weight:700; color:var(--text2); }
+        .empty-chat p { font-size:var(--font-sm); max-width:300px; }
+
+        .pinned-bar {
+            padding:10px 18px; background:var(--bg2); border-bottom:1px solid var(--border);
+            display:none; cursor:pointer; font-size:var(--font-sm); color:var(--accent);
+            align-items:center; gap:8px; flex-shrink:0;
+        }
+        .pinned-bar.show { display:flex; }
+        .pinned-bar .pin-by { color:var(--text3); font-size:var(--font-xs); }
+        .pinned-close { margin-left:auto; cursor:pointer; color:var(--text3); padding:4px; }
+
+        /* ============================================================
+           ============ ИСПРАВЛЕННЫЙ КОНТЕЙНЕР СООБЩЕНИЙ =============
+           ============================================================ */
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            min-height: 0;
+        }
+
+        .date-separator { text-align:center; margin:18px 0; }
+        .date-separator span {
+            background:rgba(0,0,0,0.06); color:var(--text2);
+            padding:6px 18px; border-radius:14px; font-size:var(--font-xs); font-weight:500;
+        }
+
+        /* Сообщения */
+        .message { display:flex; flex-direction:column; margin-bottom:10px; animation:msgIn 0.3s cubic-bezier(0.68,-0.55,0.265,1.55); position:relative; }
+        @keyframes msgIn { from{opacity:0;transform:translateY(15px) scale(0.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+        .message.sent { align-items:flex-end; }
+        .message.received { align-items:flex-start; }
+
+        .message-bubble {
+            max-width:75%; padding:10px 16px; border-radius:18px;
+            word-wrap:break-word; overflow-wrap:break-word;
+            font-size:var(--font); line-height:1.45; position:relative;
+            cursor:pointer; transition:transform var(--transition-fast);
+        }
+        .message-bubble:hover { transform:scale(1.01); }
+        .message-bubble:active { transform:scale(0.98); }
+        .message.sent .message-bubble { background:var(--bubble-sent); color:var(--bubble-sent-text); border-bottom-right-radius:4px; }
+        .message.received .message-bubble { background:var(--bubble-recv); color:var(--bubble-recv-text); border-bottom-left-radius:4px; box-shadow:var(--shadow-sm); }
+
+        .message-bubble img { max-width:260px; border-radius:14px; margin-top:6px; cursor:pointer; }
+        .message-bubble video { max-width:260px; border-radius:14px; margin-top:6px; }
+        .message-bubble audio { max-width:240px; margin-top:6px; }
+
+        .reply-preview {
+            font-size:var(--font-xs); opacity:0.75; margin-bottom:5px;
+            border-left:3px solid rgba(255,255,255,0.5); padding-left:10px;
+            cursor:pointer;
+        }
+        .reply-preview:hover { opacity:1; }
+
+        .mention { color:#FFD700; font-weight:700; cursor:pointer; }
+        .mention:hover { text-decoration:underline; }
+
+        .message-footer {
+            display:flex; align-items:center; gap:4px; margin-top:3px;
+            font-size:var(--font-xs); color:var(--text3); padding:0 4px;
+        }
+        .message.sent .message-footer { justify-content:flex-end; }
+
+        /* Реакции */
+        .reactions-row { display:flex; gap:3px; margin-top:4px; flex-wrap:wrap; }
+        .reaction-chip {
+            background:var(--bg2); padding:3px 8px; border-radius:12px;
+            font-size:var(--font-xs); cursor:pointer;
+            box-shadow:var(--shadow-sm); transition:all var(--transition-fast);
+            border:1px solid transparent;
+        }
+        .reaction-chip:hover { transform:scale(1.08); }
+        .reaction-chip.active { background:rgba(102,126,234,0.2); border-color:var(--accent); }
+
+        .reaction-picker-popup {
+            display:none; position:fixed; background:var(--bg2);
+            border-radius:24px; padding:12px 16px;
+            box-shadow:var(--shadow-lg); z-index:1000; gap:10px;
+        }
+        .reaction-picker-popup.show { display:flex; }
+        .reaction-option { cursor:pointer; font-size:30px; padding:6px; transition:transform var(--transition-fast); }
+        .reaction-option:hover { transform:scale(1.4); }
+
+        /* Индикатор печати */
+        .typing-indicator {
+            padding:8px 20px; color:var(--text3); font-size:var(--font-sm);
+            display:none; align-items:center; gap:8px; flex-shrink:0;
+        }
+        .typing-indicator.show { display:flex; }
+        .typing-dots { display:flex; gap:4px; }
+        .typing-dot { width:7px; height:7px; background:var(--text3); border-radius:50%; animation:typingBounce 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay:0.2s; }
+        .typing-dot:nth-child(3) { animation-delay:0.4s; }
+        @keyframes typingBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-10px)} }
+
+        /* Полоса ответа */
+        .reply-bar {
+            padding:10px 18px; background:var(--bg2); border-top:1px solid var(--border);
+            display:none; font-size:var(--font-sm); align-items:center;
+            justify-content:space-between; flex-shrink:0;
+        }
+        .reply-bar.show { display:flex; }
+        .reply-text { color:var(--text2); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .reply-close { cursor:pointer; color:var(--danger); font-weight:bold; padding:6px; font-size:18px; }
+
+        /* Поле ввода */
+        .input-bar {
+            padding:10px 16px; background:var(--bg2); border-top:1px solid var(--border);
+            display:flex; gap:10px; align-items:center; flex-shrink:0;
+        }
+        .input-bar input {
+            flex:1; padding:12px 18px; border:2px solid var(--border);
+            border-radius:24px; font-size:var(--font); background:var(--bg3);
+            color:var(--text); outline:none; transition:border-color var(--transition-fast);
+            min-width:0;
+        }
+        .input-bar input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(42,171,238,0.1); }
+        .icon-btn {
+            background:none; border:none; font-size:24px; cursor:pointer;
+            padding:8px; color:var(--accent); transition:all var(--transition-fast);
+            position:relative; flex-shrink:0;
+        }
+        .icon-btn:hover { color:var(--accent2); }
+        .icon-btn:active { transform:scale(0.9); }
+        .icon-btn.recording { color:var(--danger); animation:recordPulse 1s infinite; }
+        @keyframes recordPulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        .send-button {
+            width:48px; height:48px; min-width:48px; background:var(--accent);
+            color:white; border:none; border-radius:50%; cursor:pointer;
+            font-size:20px; display:flex; align-items:center; justify-content:center;
+            transition:all var(--transition-fast); flex-shrink:0;
+        }
+        .send-button:hover { background:var(--accent2); transform:scale(1.05); }
+        .send-button:active { transform:scale(0.95); }
+
+        /* ============================================================
+           ====================== МОДАЛЬНЫЕ ОКНА ======================
+           ============================================================ */
+        .modal-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,0.5);
+            display:flex; align-items:center; justify-content:center;
+            z-index:1000; animation:fadeIn var(--transition-fast);
+            backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+        }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        .modal-content {
+            background:var(--bg2); border-radius:var(--radius); padding:32px;
+            max-width:480px; width:90%; max-height:85vh; overflow-y:auto;
+            box-shadow:var(--shadow-xl);
+        }
+        .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+        .modal-header h3 { font-size:var(--font-xl); font-weight:700; color:var(--text); }
+        .modal-close { background:none; border:none; font-size:28px; cursor:pointer; color:var(--text2); transition:transform var(--transition-fast); }
+        .modal-close:hover { transform:rotate(90deg); }
+        .modal-input {
+            width:100%; padding:14px 18px; border:2px solid var(--border);
+            border-radius:var(--radius-sm); margin-bottom:14px; font-size:var(--font);
+            background:var(--bg3); color:var(--text); outline:none; transition:all var(--transition-fast);
+        }
+        .modal-input:focus { border-color:var(--accent); box-shadow:0 0 0 4px rgba(42,171,238,0.1); }
+        .modal-btn {
+            width:100%; padding:14px; background:var(--accent); color:white;
+            border:none; border-radius:var(--radius-sm); cursor:pointer;
+            margin-top:8px; font-weight:700; font-size:var(--font); transition:all var(--transition-fast);
+        }
+        .modal-btn:hover { background:var(--accent2); }
+        .modal-btn:active { transform:scale(0.98); }
+        .modal-btn.premium-btn { background:linear-gradient(135deg, #FFD700, #FFA500); color:#000; }
+        .modal-btn.danger-btn { background:var(--danger); }
+        .modal-btn.secondary-btn { background:var(--bg3); color:var(--text); }
+
+        .setting-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); }
+        .setting-row label { font-size:var(--font); color:var(--text); font-weight:500; }
+        .toggle-switch {
+            width:54px; height:30px; background:#ccc; border-radius:15px;
+            position:relative; cursor:pointer; transition:background var(--transition); flex-shrink:0;
+        }
+        .toggle-switch.on { background:var(--accent); }
+        .toggle-switch::after {
+            content:''; width:26px; height:26px; background:white; border-radius:50%;
+            position:absolute; top:2px; left:2px; transition:left var(--transition);
+            box-shadow:0 2px 4px rgba(0,0,0,0.2);
+        }
+        .toggle-switch.on::after { left:26px; }
+
+        /* Контекстное меню */
+        .ctx-overlay { display:none; position:fixed; inset:0; z-index:999; }
+        .ctx-overlay.show { display:block; }
+        .ctx-menu {
+            display:none; position:fixed; background:var(--bg2);
+            border-radius:16px; padding:8px 0; box-shadow:var(--shadow-lg);
+            z-index:1000; min-width:230px; animation:menuIn 0.2s cubic-bezier(0.68,-0.55,0.265,1.55);
+        }
+        @keyframes menuIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+        .ctx-menu.show { display:block; }
+        .ctx-item {
+            padding:12px 20px; cursor:pointer; font-size:var(--font-sm);
+            color:var(--text); transition:background var(--transition-fast);
+            display:flex; align-items:center; gap:12px;
+        }
+        .ctx-item:hover { background:var(--bg3); }
+        .ctx-item.danger-item { color:var(--danger); }
+        .ctx-divider { height:1px; background:var(--border); margin:6px 0; }
+
+        /* Запись голоса */
+        .recording-overlay { position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+        .recording-indicator {
+            background:rgba(255,59,48,0.95); color:white; padding:30px 40px;
+            border-radius:28px; text-align:center;
+            box-shadow:0 15px 50px rgba(255,59,48,0.4);
+            animation:recordIn 0.3s cubic-bezier(0.68,-0.55,0.265,1.55);
+        }
+        @keyframes recordIn { from{transform:scale(0.5);opacity:0} to{transform:scale(1);opacity:1} }
+        .recording-icon { font-size:48px; margin-bottom:12px; }
+        .recording-time { font-size:32px; font-weight:700; }
+        .recording-hint { font-size:var(--font-xs); opacity:0.7; margin-top:8px; }
+        .voice-wave { display:flex; align-items:center; justify-content:center; gap:3px; height:40px; margin:10px 0; }
+        .voice-wave-bar { width:3px; background:white; border-radius:2px; animation:waveAnim 0.6s ease-in-out infinite alternate; }
+        .voice-wave-bar:nth-child(odd) { animation-delay:0.1s; }
+        .voice-wave-bar:nth-child(even) { animation-delay:0.3s; }
+        @keyframes waveAnim { from{height:10px} to{height:40px} }
+
+        /* Уведомления */
+        .toast-container { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); z-index:4000; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+        .toast { background:rgba(0,0,0,0.9); color:white; padding:12px 24px; border-radius:24px; font-size:var(--font-sm); white-space:nowrap; animation:toastIn 0.3s ease; pointer-events:auto; }
+        @keyframes toastIn { from{transform:translateY(80px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+        /* Медиа просмотр */
+        .media-viewer { position:fixed; inset:0; background:black; z-index:2000; display:flex; align-items:center; justify-content:center; }
+        .media-viewer img, .media-viewer video { max-width:95%; max-height:95%; }
+        .media-viewer-close { position:absolute; top:20px; right:20px; color:white; font-size:36px; cursor:pointer; z-index:2001; background:rgba(0,0,0,0.5); width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+        /* Профиль */
+        .profile-tabs { display:flex; gap:4px; margin:16px 0; }
+        .profile-tab {
+            flex:1; padding:8px; border:none; border-radius:18px;
+            cursor:pointer; font-size:12px; font-weight:600;
+            background:var(--bg3); color:var(--text2); transition:all var(--transition-fast);
+        }
+        .profile-tab.active { background:var(--accent); color:white; }
+
+        /* Адаптив */
+        @media (max-width:768px) {
+            .app-container { height:100vh; max-height:none; border-radius:0; max-width:100%; }
+            .sidebar { position:absolute; left:0; top:0; bottom:0; z-index:10; width:100%; max-width:100%; transition:transform var(--transition); }
+            .sidebar.hidden-mobile { transform:translateX(-100%); }
+            .chat-area { width:100%; }
+            .back-button { display:flex; }
+            .message-bubble { max-width:85%; }
+        }
+
+        @media (max-width:480px) {
+            .auth-card { padding:28px 20px; }
+            .auth-logo { width:80px; height:80px; font-size:40px; }
+            .header-actions .header-icon-btn:nth-child(n+6) { display:none; }
+        }
+
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+        ::-webkit-scrollbar-thumb:hover { background:var(--text3); }
+
+        .text-center { text-align:center; }
+        .text-muted { color:var(--text3); }
+        .text-accent { color:var(--accent); }
+        .mt-1 { margin-top:4px; } .mt-2 { margin-top:8px; } .mt-3 { margin-top:12px; } .mt-4 { margin-top:16px; }
+        .mb-1 { margin-bottom:4px; } .mb-2 { margin-bottom:8px; } .mb-3 { margin-bottom:12px; }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- АВТОРИЗАЦИЯ -->
+        <div class="auth-screen" id="authScreen">
+            <div class="auth-card">
+                <div class="auth-logo">💬</div>
+                <h2 class="auth-title">n.me</h2>
+                <p class="auth-subtitle">Современный мессенджер для общения</p>
+                <div class="auth-tabs">
+                    <div class="auth-tab active" onclick="switchAuthTab('login')"><span>🔑 Вход</span></div>
+                    <div class="auth-tab" onclick="switchAuthTab('register')"><span>📝 Регистрация</span></div>
+                </div>
+                <div id="loginForm">
+                    <div class="input-group"><label>👤 Username</label><input type="text" id="loginUsername" placeholder="Введите username"></div>
+                    <div class="input-group"><label>🔒 Пароль</label><input type="password" id="loginPassword" placeholder="Введите пароль"></div>
+                    <div class="error-msg" id="loginError"></div>
+                    <button class="auth-btn" onclick="handleLogin()">🚀 Войти</button>
+                </div>
+                <div id="registerForm" class="hidden">
+                    <div class="input-group"><label>📛 Имя</label><input type="text" id="registerName" placeholder="Ваше имя"></div>
+                    <div class="input-group"><label>👤 Username</label><input type="text" id="registerUsername" placeholder="Придумайте username"></div>
+                    <div class="input-group"><label>🔒 Пароль</label><input type="password" id="registerPassword" placeholder="Минимум 6 символов"></div>
+                    <div class="input-group"><label>🔒 Подтвердите</label><input type="password" id="registerConfirmPassword" placeholder="Повторите пароль"></div>
+                    <div class="error-msg" id="registerError"></div>
+                    <button class="auth-btn" onclick="handleRegister()">✨ Зарегистрироваться</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЧАТ -->
+        <div class="chat-screen" id="chatScreen">
+            <div class="chat-header">
+                <div class="header-left">
+                    <button class="back-button" onclick="showChatList()">←</button>
+                    <div class="user-avatar" id="currentUserAvatar" onclick="showMyProfile()"></div>
+                    <div class="header-info" onclick="showChatInfo()">
+                        <h3 id="chatPartnerName">n.me</h3>
+                        <div class="status-text" id="chatPartnerStatus"></div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-icon-btn" onclick="showCreateGroupModal()" title="Группа">👥</button>
+                    <button class="header-icon-btn" onclick="showSearchModal()" title="Поиск">🔍</button>
+                    <button class="header-icon-btn" onclick="showAddFriendModal()" title="Добавить">➕</button>
+                    <button class="header-icon-btn" onclick="showSettingsModal()" title="Настройки">⚙️</button>
+                    <button class="header-icon-btn" onclick="toggleTheme()" title="Тема">🌓</button>
+                    <button class="header-icon-btn" onclick="logout()" title="Выйти">🚪</button>
+                </div>
+            </div>
+            <div class="main-content">
+                <div class="sidebar" id="sidebar">
+                    <div class="sidebar-header">
+                        <div class="sidebar-tabs">
+                            <button class="sidebar-tab active" onclick="switchTab('chats')">💬 Чаты</button>
+                            <button class="sidebar-tab" onclick="switchTab('groups')">👥 Группы</button>
+                        </div>
+                        <div class="search-container">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="searchInput" placeholder="Поиск по username..." oninput="updateChatList()">
+                        </div>
+                    </div>
+                    <div class="chat-list" id="chatList"></div>
+                </div>
+                <div class="chat-area" id="chatArea">
+                    <div class="empty-chat" id="emptyChat">
+                        <div class="empty-chat-icon">💭</div>
+                        <h3>Добро пожаловать в n.me</h3>
+                        <p>Выберите чат или создайте группу</p>
+                    </div>
+                    <div class="hidden" id="activeChat" style="display:flex;flex-direction:column;flex:1;min-height:0">
+                        <div class="pinned-bar" id="pinnedBar">
+                            <span>📌</span><span id="pinnedText"></span>
+                            <span class="pin-by" id="pinnedBy"></span>
+                            <span class="pinned-close" onclick="unpinMsg()">✕</span>
+                        </div>
+                        <!-- ВАЖНО: Контейнер сообщений с overflow-y:auto -->
+                        <div class="messages-container" id="messagesContainer"></div>
+                        <div class="typing-indicator" id="typingIndicator">
+                            <span>печатает</span>
+                            <div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+                        </div>
+                        <div class="reply-bar" id="replyBar">
+                            <span class="reply-text" id="replyText"></span>
+                            <span class="reply-close" onclick="cancelReply()">✕</span>
+                        </div>
+                        <div class="input-bar">
+                            <button class="icon-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+                            <input type="file" id="fileInput" accept="image/*,video/*,audio/*" onchange="handleFileUpload(event)" style="display:none">
+                            <button class="icon-btn" id="voiceBtn" onmousedown="startRecording()" onmouseup="stopRecording()" ontouchstart="startRecording()" ontouchend="stopRecording()">🎤</button>
+                            <input type="text" id="messageInput" placeholder="Сообщение... (@упоминание)" onkeypress="if(event.key==='Enter')sendMessage()" oninput="handleTyping()">
+                            <button class="send-button" onclick="sendMessage()">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНЫЕ ОКНА -->
+    <div class="modal-overlay hidden" id="profileModal" onclick="if(event.target===this)closeModal('profileModal')">
+        <div class="modal-content">
+            <div class="modal-header"><h3>👤 Профиль</h3><button class="modal-close" onclick="closeModal('profileModal')">✕</button></div>
+            <div style="text-align:center;margin-bottom:20px">
+                <div class="user-avatar" style="width:80px;height:80px;font-size:32px;margin:0 auto" id="profileAvatar"></div>
+                <h4 style="margin-top:12px" id="profileName"></h4>
+                <p style="color:var(--accent)" id="profileUsername"></p>
+                <p style="color:var(--text2);font-size:var(--font-sm)" id="profileBio"></p>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:16px">
+                <button class="modal-btn" id="profileMsgBtn" onclick="profileSendMsg()">💬 Написать</button>
+                <button class="modal-btn secondary-btn" id="profileCopyBtn" onclick="profileCopyUsername()">📋 Копировать @</button>
+            </div>
+            <div class="profile-tabs">
+                <button class="profile-tab active" onclick="switchProfileTab('media')">📸 Медиа</button>
+                <button class="profile-tab" onclick="switchProfileTab('voice')">🎤 Голосовые</button>
+                <button class="profile-tab" onclick="switchProfileTab('groups')">👥 Группы</button>
+            </div>
+            <div id="profileTabContent" style="max-height:250px;overflow-y:auto;margin-top:8px"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="createGroupModal" onclick="if(event.target===this)closeModal('createGroupModal')">
+        <div class="modal-content"><div class="modal-header"><h3>👥 Новая группа</h3><button class="modal-close" onclick="closeModal('createGroupModal')">✕</button></div><input class="modal-input" id="groupNameInput" placeholder="Название группы"><button class="modal-btn" onclick="createGroup()">Создать</button></div>
+    </div>
+
+    <div class="modal-overlay hidden" id="searchModal" onclick="if(event.target===this)closeModal('searchModal')">
+        <div class="modal-content"><div class="modal-header"><h3>🔍 Поиск</h3><button class="modal-close" onclick="closeModal('searchModal')">✕</button></div><input class="modal-input" id="searchQuery" placeholder="Что искать?"><select class="modal-input" id="searchType"><option value="text">📝 По тексту</option><option value="date">📅 По дате</option><option value="file">📎 По файлам</option><option value="link">🔗 По ссылкам</option></select><button class="modal-btn" onclick="searchMessages()">Искать</button><div id="searchResults" style="max-height:300px;overflow-y:auto;margin-top:10px"></div></div>
+    </div>
+
+    <div class="modal-overlay hidden" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+        <div class="modal-content"><div class="modal-header"><h3>⚙️ Настройки</h3><button class="modal-close" onclick="closeModal('settingsModal')">✕</button></div><input class="modal-input" id="settingsName" placeholder="Имя"><input class="modal-input" id="settingsUsername" placeholder="Username"><input class="modal-input" id="settingsBio" placeholder="О себе"><input class="modal-input" id="settingsAvatar" placeholder="Ссылка на аватар"><button class="modal-btn" onclick="saveProfile()">💾 Сохранить</button><h4 style="margin:16px 0 8px;color:var(--accent)">🎨 Тема</h4><select class="modal-input" id="themeSelect" onchange="applyTheme(this.value)"><option value="light">☀️ Светлая</option><option value="dark">🌙 Тёмная</option><option value="midnight">🌑 Полночь</option><option value="forest">🌲 Лесная</option></select><div class="setting-row"><label>🌓 Тёмная тема</label><div class="toggle-switch" id="themeToggle" onclick="toggleTheme()"></div></div><div class="setting-row"><label>👻 Скрывать время</label><div class="toggle-switch" id="hideLastSeenToggle" onclick="toggleHideLastSeen()"></div></div><div class="setting-row"><label>🔔 Уведомления</label><div class="toggle-switch on" id="notifToggle" onclick="toggleNotifications()"></div></div><button class="modal-btn secondary-btn" onclick="closeModal('settingsModal')">Закрыть</button></div>
+    </div>
+
+    <!-- КОНТЕКСТНОЕ МЕНЮ -->
+    <div class="ctx-overlay" id="ctxOverlay" onclick="hideCtxMenu()"></div>
+    <div class="ctx-menu" id="ctxMenu">
+        <div class="ctx-item" onclick="replyToMsg()">↩️ Ответить</div>
+        <div class="ctx-item" onclick="pinMsg()">📌 Закрепить</div>
+        <div class="ctx-item" onclick="forwardMsg()">↗️ Переслать</div>
+        <div class="ctx-divider"></div>
+        <div class="ctx-item" onclick="deleteForMe()">🗑️ Удалить у себя</div>
+        <div class="ctx-item danger-item" onclick="deleteForAll()">🗑️ Удалить у всех</div>
+        <div class="ctx-divider"></div>
+        <div class="ctx-item" onclick="copyMsg()">📋 Копировать</div>
+    </div>
+
+    <!-- ЗАПИСЬ -->
+    <div class="recording-overlay hidden" id="recordingOverlay">
+        <div class="recording-indicator">
+            <div class="recording-icon">🎤</div>
+            <div class="voice-wave">
+                <div class="voice-wave-bar"></div><div class="voice-wave-bar"></div><div class="voice-wave-bar"></div>
+                <div class="voice-wave-bar"></div><div class="voice-wave-bar"></div>
+            </div>
+            <div class="recording-time" id="recordingTime">00:00</div>
+            <div class="recording-hint">Отпустите для отправки</div>
+        </div>
+    </div>
+
+    <!-- УВЕДОМЛЕНИЯ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ============================================================
+        // ====================== КОНФИГУРАЦИЯ ========================
+        // ============================================================
+        const WS_PROTO = location.protocol === 'https:' ? 'wss://' : 'ws://';
+        const WS_URL = WS_PROTO + location.host + '/ws';
+        const APP_NAME = 'n.me';
+        let ws;
+
+        // ============================================================
+        // ====================== ГЛОБАЛЬНОЕ СОСТОЯНИЕ ===============
+        // ============================================================
+        let U = null, CH = null, FL = {}, MS = {}, ON = {}, GR = {};
+        let TB = 'chats', ST = {theme:'light',notifications:true,hideLastSeen:false};
+        let RP = null, ctxMsgId = null, ctxChatId = null;
+        let UP = {name:'',username:'',bio:'',avatar:''};
+        let MR = null, AC = [], RT = null, RS = 0, TT = null;
+        let viewProfile = null, profileTab = 'media';
+        let UN = {};
+
+        // ============================================================
+        // ====================== ИНИЦИАЛИЗАЦИЯ =======================
+        // ============================================================
+        function init() {
+            loadData();
+            connectWS();
+            setupListeners();
+            updateSettingsUI();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('nme_friends');
+            if (saved) FL = JSON.parse(saved);
+            const theme = localStorage.getItem('nme_theme');
+            if (theme) { ST.theme = theme; applyTheme(theme); updateThemeSelect(); }
+            const settings = localStorage.getItem('nme_settings');
+            if (settings) ST = {...ST, ...JSON.parse(settings)};
+        }
+
+        function connectWS() {
+            ws = new WebSocket(WS_URL);
+            ws.onopen = () => {
+                console.log('🟢 Подключено');
+                const session = localStorage.getItem('nme_session');
+                if (session) {
+                    const d = JSON.parse(session);
+                    ws.send(JSON.stringify({type:'login', username:d.username, password:d.password}));
+                }
+            };
+            ws.onmessage = handleWS;
+            ws.onclose = () => setTimeout(() => location.reload(), 3000);
+        }
+
+        function setupListeners() {
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.ctx-menu')) hideCtxMenu();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') { hideCtxMenu(); cancelReply(); closeAllModals(); }
+            });
+        }
+
+        // ============================================================
+        // ====================== ОБРАБОТКА WS ========================
+        // ============================================================
+        function handleWS(e) {
+            const d = JSON.parse(e.data);
+            if (d.type === 'ok') {
+                U = d.username; ON = {}; GR = {}; MS = {};
+                if (d.online) d.online.forEach(u => ON[u] = true);
+                if (d.groups) d.groups.forEach(g => GR[g.id] = g);
+                if (d.settings) { ST = {...ST, ...d.settings}; applyTheme(ST.theme); updateThemeSelect(); }
+                UP = {name:d.name, username:d.username, bio:d.bio||'', avatar:d.avatar||''};
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('chatScreen').classList.add('active');
+                updateAvatar(); updateChatList();
+                toast('👋 Добро пожаловать, ' + d.name + '!');
+            }
+            if (d.type === 'error') toast('❌ ' + d.text);
+            if (d.type === 'msg' || d.type === 'sent') {
+                if (!MS[d.chatId]) MS[d.chatId] = [];
+                const ex = MS[d.chatId].find(m => m.id === d.message.id);
+                if (!ex) {
+                    MS[d.chatId].push(d.message);
+                    if (CH && getChatId() === d.chatId) loadMessages();
+                    updateChatList();
+                    if (d.type === 'sent') cancelReply();
+                }
+            }
+            if (d.type === 'history') { MS[d.chatId] = d.messages; if (CH && getChatId() === d.chatId) loadMessages(); }
+            if (d.type === 'online') { ON[d.username] = true; updateChatList(); }
+            if (d.type === 'offline') { delete ON[d.username]; updateChatList(); }
+            if (d.type === 'friend') { FL[d.username] = {}; saveFL(); updateChatList(); toast('✅ @' + d.username + ' добавлен!'); }
+            if (d.type === 'group_created') { GR[d.group.id] = d.group; switchTab('groups'); toast('✅ Группа создана!'); }
+            if (d.type === 'group_joined') { GR[d.group.id] = d.group; switchTab('groups'); toast('✅ Вы вступили!'); }
+            if (d.type === 'profile_updated') { U = d.username; UP = {name:d.name, username:d.username, bio:d.bio, avatar:d.avatar}; updateAvatar(); toast('✅ Профиль обновлён!'); }
+            if (d.type === 'settings_updated') { ST = {...ST, ...d.settings}; applyTheme(ST.theme); updateThemeSelect(); }
+            if (d.type === 'typing') { if (CH?.type === 'user' && CH.id === d.from) { const ind = document.getElementById('typingIndicator'); ind.querySelector('span').textContent = d.from; ind.classList.toggle('show', d.typing); } }
+            if (d.type === 'message_deleted') { if (MS[d.chatId]) { const m = MS[d.chatId].find(x => x.id === d.messageId); if (m && d.forAll) { m.deleted = true; m.text = '🗑️ Удалено'; } if (CH && getChatId() === d.chatId) loadMessages(); } }
+            if (d.type === 'reaction_update') { if (MS[d.chatId]) { const m = MS[d.chatId].find(x => x.id === d.messageId); if (m) m.reactions = d.reactions; if (CH && getChatId() === d.chatId) loadMessages(); } }
+            if (d.type === 'pin_update') { if (CH && getChatId() === d.chatId) { const b = document.getElementById('pinnedBar'); const p = document.getElementById('pinnedText'); const by = document.getElementById('pinnedBy'); if (d.pinned.length) { p.textContent = d.pinned[0].text?.substring(0,50); by.textContent = '— ' + d.pinned[0].pinnedBy; b.classList.add('show'); } else b.classList.remove('show'); } }
+            if (d.type === 'mention') toast('🔔 @' + d.from + ' упомянул вас');
+        }
+
+        // ============================================================
+        // ====================== АВТОРИЗАЦИЯ ==========================
+        // ============================================================
+        function switchAuthTab(t) {
+            document.querySelectorAll('.auth-tab')[0].classList.toggle('active', t === 'login');
+            document.querySelectorAll('.auth-tab')[1].classList.toggle('active', t === 'register');
+            document.getElementById('loginForm').classList.toggle('hidden', t !== 'login');
+            document.getElementById('registerForm').classList.toggle('hidden', t !== 'register');
+            document.getElementById('loginError').classList.remove('show');
+            document.getElementById('registerError').classList.remove('show');
+        }
+
+        function handleLogin() {
+            const u = document.getElementById('loginUsername').value.trim(), p = document.getElementById('loginPassword').value;
+            if (!u || !p) { showErr('loginError', '⚠️ Заполните все поля'); return; }
+            localStorage.setItem('nme_session', JSON.stringify({username:u, password:p}));
+            ws.send(JSON.stringify({type:'login', username:u, password:p}));
+        }
+
+        function handleRegister() {
+            const n = document.getElementById('registerName').value.trim(), u = document.getElementById('registerUsername').value.trim();
+            const p = document.getElementById('registerPassword').value, c = document.getElementById('registerConfirmPassword').value;
+            if (!n || !u || !p) { showErr('registerError', '⚠️ Заполните все поля'); return; }
+            if (p !== c) { showErr('registerError', '⚠️ Пароли не совпадают'); return; }
+            if (p.length < 6) { showErr('registerError', '⚠️ Минимум 6 символов'); return; }
+            if (!/^[a-zA-Z0-9_]+$/.test(u)) { showErr('registerError', '⚠️ Только буквы, цифры и _'); return; }
+            localStorage.setItem('nme_session', JSON.stringify({username:u, password:p}));
+            ws.send(JSON.stringify({type:'register', username:u, password:p, name:n}));
+        }
+
+        // ============================================================
+        // ====================== ИНТЕРФЕЙС ============================
+        // ============================================================
+        function switchTab(t) { TB = t; document.querySelectorAll('.sidebar-tab').forEach(b => b.classList.toggle('active', b.textContent.includes(t === 'chats' ? 'Чаты' : 'Группы'))); updateChatList(); }
+
+        function updateChatList() {
+            const l = document.getElementById('chatList'), s = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            l.innerHTML = '';
+            if (TB === 'chats') {
+                const users = Object.keys(FL).filter(u => u !== U && u.toLowerCase().includes(s));
+                if (!users.length) l.innerHTML = '<div class="text-center text-muted mt-4"><div style="font-size:48px">👥</div><p>Нет контактов</p></div>';
+                else users.sort((a,b) => ON[a] && !ON[b] ? -1 : 1).forEach(u => {
+                    const d = document.createElement('div');
+                    d.className = 'chat-item' + (CH?.type === 'user' && CH.id === u ? ' active' : '');
+                    d.innerHTML = '<div class="chat-avatar" onclick="event.stopPropagation();showProfile(\'' + u + '\')">' + u.charAt(0).toUpperCase() + '<div class="online-indicator ' + (ON[u] ? 'online' : 'offline') + '"></div></div><div class="chat-info"><div class="chat-name">' + u + '</div><div class="chat-preview">' + lastMsg(u) + '</div></div>';
+                    d.onclick = () => selectChat('user', u);
+                    l.appendChild(d);
+                });
+                const add = document.createElement('div'); add.className = 'chat-item';
+                add.innerHTML = '<div class="chat-avatar" style="background:var(--success)">+</div><div class="chat-info"><div class="chat-name">Добавить друга</div></div>';
+                add.onclick = showAddFriendModal; l.appendChild(add);
+            } else {
+                const groups = Object.values(GR).filter(g => g.name.toLowerCase().includes(s));
+                if (!groups.length) l.innerHTML = '<div class="text-center text-muted mt-4"><div style="font-size:48px">👥</div><p>Нет групп</p></div>';
+                else groups.forEach(g => {
+                    const d = document.createElement('div');
+                    d.className = 'chat-item' + (CH?.type === 'group' && CH.id === g.id ? ' active' : '');
+                    d.innerHTML = '<div class="chat-avatar">👥</div><div class="chat-info"><div class="chat-name">' + g.name + '</div><div class="chat-preview">' + g.members + ' уч.</div></div>';
+                    d.onclick = () => selectChat('group', g.id);
+                    l.appendChild(d);
+                });
+            }
+        }
+
+        function lastMsg(u) { const cid = [U, u].sort().join('_'); if (MS[cid]?.length) { const m = MS[cid][MS[cid].length - 1]; return (m.from === U ? 'Вы: ' : '') + (m.deleted ? 'Удалено' : (m.text || '📎').substring(0, 25)); } return 'Нет сообщений'; }
+
+        function selectChat(type, id) {
+            CH = {type, id};
+            document.getElementById('emptyChat').classList.add('hidden');
+            document.getElementById('activeChat').classList.remove('hidden');
+            document.getElementById('activeChat').style.display = 'flex';
+            document.getElementById('chatPartnerName').textContent = type === 'user' ? id : GR[id]?.name;
+            document.getElementById('chatPartnerStatus').textContent = type === 'user' ? (ON[id] ? '🟢 В сети' : (ST.hideLastSeen ? '⚫ Не в сети' : '⚫ Был(а) недавно')) : '';
+            ws.send(JSON.stringify({type:'history', with:id}));
+            if (window.innerWidth <= 768) document.getElementById('sidebar').classList.add('hidden-mobile');
+            updateChatList();
+        }
+
+        function showChatList() {
+            CH = null;
+            document.getElementById('emptyChat').classList.remove('hidden');
+            document.getElementById('activeChat').classList.add('hidden');
+            document.getElementById('activeChat').style.display = 'none';
+            if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('hidden-mobile');
+        }
+
+        function updateAvatar() { const av = document.getElementById('currentUserAvatar'); if (UP.avatar) av.innerHTML = '<img src="' + UP.avatar + '">'; else av.textContent = (UP.name || U || '?').charAt(0).toUpperCase(); }
+        function getChatId() { return CH?.type === 'group' ? 'group_' + CH.id : [U, CH.id].sort().join('_'); }
+        function saveFL() { localStorage.setItem('nme_friends', JSON.stringify(FL)); }
+        function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('nme_theme', t); ST.theme = t; updateSettingsUI(); updateThemeSelect(); }
+        function updateThemeSelect() { const s = document.getElementById('themeSelect'); if (s) s.value = ST.theme; }
+
+        // ============================================================
+        // ====================== СООБЩЕНИЯ ============================
+        // ============================================================
+        function loadMessages() {
+            const c = document.getElementById('messagesContainer');
+            c.innerHTML = '';
+            const cid = getChatId();
+            if (!cid || !MS[cid]) return;
+            let ld = null;
+            MS[cid].forEach(m => {
+                const d = new Date(m.time || m.timestamp), ds = d.toLocaleDateString('ru-RU');
+                if (ds !== ld) { c.innerHTML += '<div class="date-separator"><span>' + (ds === new Date().toLocaleDateString('ru-RU') ? 'Сегодня' : ds) + '</span></div>'; ld = ds; }
+                const isSent = m.from === U;
+                let rh = '', re = '';
+                if (m.replyTo && MS[cid]) { const rm = MS[cid].find(x => x.id === m.replyTo); if (rm) rh = '<div class="reply-preview" onclick="scrollToMsg(\'' + m.replyTo + '\')">↩️ ' + rm.from + ': ' + (rm.text || '').substring(0, 30) + '</div>'; }
+                if (m.reactions && Object.keys(m.reactions).length) { re = '<div class="reactions-row">'; Object.entries(m.reactions).forEach(([em, us]) => re += '<span class="reaction-chip' + (us.includes(U) ? ' active' : '') + '" onclick="react(\'' + m.id + '\',\'' + em + '\')">' + em + ' ' + us.length + '</span>'); re += '</div>'; }
+                c.innerHTML += '<div class="message ' + (isSent ? 'sent' : 'received') + '" data-msg-id="' + m.id + '"><div class="message-bubble" oncontextmenu="event.preventDefault();showCtxMenu(event,\'' + m.id + '\',\'' + cid + '\')">' + (!isSent && CH?.type === 'group' ? '<div style="font-size:11px;color:var(--accent);font-weight:600;cursor:pointer" onclick="showProfile(\'' + m.from + '\')">' + m.from + '</div>' : '') + rh + (m.deleted ? '<i>🗑️ Удалено</i>' : formatText(m.text)) + (m.file ? renderFile(m.file) : '') + re + '</div><div class="message-footer">' + d.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + '</div></div>';
+            });
+            setTimeout(() => { c.scrollTop = c.scrollHeight; }, 100);
+        }
+
+        function formatText(t) { return (t || '').replace(/@(\w+)/g, '<span class="mention" onclick="showProfile(\'$1\')">@$1</span>'); }
+        function renderFile(f) { if (!f) return ''; if (f.match(/\.(jpg|jpeg|png|gif|webp)/i) || f.includes('/uploads/')) return '<img src="' + f + '" loading="lazy">'; if (f.match(/\.(mp3|wav|ogg|webm)/i)) return '<audio src="' + f + '" controls></audio>'; return '<a href="' + f + '" target="_blank">📎 Файл</a>'; }
+
+        function sendMessage() { const t = document.getElementById('messageInput').value.trim(); if (!t || !CH) return; const mentions = t.match(/@(\w+)/g)?.map(x => x.substring(1)) || []; ws.send(JSON.stringify({type:'msg', text:t, mentions, replyTo:RP, to:CH.type==='user'?CH.id:undefined, groupId:CH.type==='group'?CH.id:undefined})); document.getElementById('messageInput').value = ''; }
+        function handleTyping() { if (CH?.type !== 'user') return; clearTimeout(TT); ws.send(JSON.stringify({type:'typing', to:CH.id, typing:true})); TT = setTimeout(() => ws.send(JSON.stringify({type:'typing', to:CH.id, typing:false})), 2000); }
+        function react(msgId, emoji) { ws.send(JSON.stringify({type:'react', messageId:msgId, emoji, chatWith:CH?.id})); }
+        function scrollToMsg(msgId) { const el = document.querySelector('[data-msg-id="' + msgId + '"]'); if (el) el.scrollIntoView({behavior:'smooth', block:'center'}); }
+
+        // ============================================================
+        // ====================== КОНТЕКСТНОЕ МЕНЮ ====================
+        // ============================================================
+        function showCtxMenu(e, msgId, chatId) { e.preventDefault(); ctxMsgId = msgId; ctxChatId = chatId; const m = document.getElementById('ctxMenu'); const o = document.getElementById('ctxOverlay'); m.style.left = Math.min(e.pageX, window.innerWidth - 240) + 'px'; m.style.top = Math.min(e.pageY, window.innerHeight - 280) + 'px'; m.classList.add('show'); o.classList.add('show'); }
+        function hideCtxMenu() { document.getElementById('ctxMenu').classList.remove('show'); document.getElementById('ctxOverlay').classList.remove('show'); }
+        function replyToMsg() { if (ctxMsgId && ctxChatId && MS[ctxChatId]) { const m = MS[ctxChatId].find(x => x.id === ctxMsgId); if (m) { RP = ctxMsgId; document.getElementById('replyText').textContent = '↩️ ' + m.from + ': ' + (m.text || '').substring(0, 40); document.getElementById('replyBar').classList.add('show'); } } hideCtxMenu(); }
+        function cancelReply() { RP = null; document.getElementById('replyBar').classList.remove('show'); }
+        function deleteForMe() { if (ctxMsgId) ws.send(JSON.stringify({type:'delete', messageId:ctxMsgId, forAll:false, chatWith:CH?.id})); hideCtxMenu(); }
+        function deleteForAll() { if (ctxMsgId && confirm('Удалить для всех?')) ws.send(JSON.stringify({type:'delete', messageId:ctxMsgId, forAll:true, chatWith:CH?.id})); hideCtxMenu(); }
+        function pinMsg() { if (ctxMsgId) ws.send(JSON.stringify({type:'pin', messageId:ctxMsgId, chatWith:CH?.id})); hideCtxMenu(); }
+        function unpinMsg() { if (CH) ws.send(JSON.stringify({type:'pin', unpin:true, chatWith:CH?.id})); }
+        function copyMsg() { if (ctxMsgId && ctxChatId && MS[ctxChatId]) { const m = MS[ctxChatId].find(x => x.id === ctxMsgId); if (m?.text) navigator.clipboard.writeText(m.text).then(() => toast('📋 Скопировано!')); } hideCtxMenu(); }
+        function forwardMsg() { if (ctxMsgId && ctxChatId && MS[ctxChatId]) { const m = MS[ctxChatId].find(x => x.id === ctxMsgId); if (m) { const t = prompt('Переслать @username:'); if (t) ws.send(JSON.stringify({type:'forward_message', message:m, to:t})); } } hideCtxMenu(); }
+
+        // ============================================================
+        // ====================== ПРОФИЛЬ ==============================
+        // ============================================================
+        function showProfile(username) {
+            viewProfile = username;
+            const u = (username === U) ? UP : {name:username, bio:'', avatar:''};
+            document.getElementById('profileAvatar').textContent = (u.name || username).charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = u.name || username;
+            document.getElementById('profileUsername').textContent = '@' + username;
+            document.getElementById('profileBio').textContent = u.bio || 'Нет описания';
+            document.getElementById('profileMsgBtn').style.display = username === U ? 'none' : 'block';
+            document.getElementById('profileCopyBtn').style.display = username === U ? 'none' : 'block';
+            switchProfileTab('media');
+            loadProfileMedia(username);
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+        function showMyProfile() { showProfile(U); }
+        function profileSendMsg() { if (viewProfile && viewProfile !== U) { FL[viewProfile] = {}; saveFL(); selectChat('user', viewProfile); closeModal('profileModal'); } }
+        function profileCopyUsername() { if (viewProfile) { navigator.clipboard.writeText('@' + viewProfile).then(() => toast('📋 @' + viewProfile + ' скопирован!')); } }
+        function switchProfileTab(tab) {
+            profileTab = tab;
+            document.querySelectorAll('.profile-tab').forEach((b, i) => {
+                b.classList.toggle('active', (i === 0 && tab === 'media') || (i === 1 && tab === 'voice') || (i === 2 && tab === 'groups'));
+                b.style.background = b.classList.contains('active') ? 'var(--accent)' : 'var(--bg3)';
+                b.style.color = b.classList.contains('active') ? '#fff' : 'var(--text2)';
+            });
+            if (viewProfile) loadProfileMedia(viewProfile);
+        }
+        function loadProfileMedia(username) {
+            const c = document.getElementById('profileTabContent');
+            const cid = [U, username].sort().join('_');
+            const msgs = MS[cid] || [];
+            if (profileTab === 'media') {
+                const media = msgs.filter(m => m.file && !m.file.includes('audio')).slice(-20);
+                c.innerHTML = media.length ? media.map(m => '<img src="' + m.file + '" style="width:80px;height:80px;object-fit:cover;border-radius:8px;margin:4px;cursor:pointer" onclick="viewMedia(\'' + m.file + '\',\'image\')">').join('') : '<p class="text-center text-muted">Нет медиа</p>';
+            } else if (profileTab === 'voice') {
+                const voice = msgs.filter(m => m.file && m.file.includes('audio')).slice(-10);
+                c.innerHTML = voice.length ? voice.map(m => '<audio src="' + m.file + '" controls style="width:100%;margin:4px 0"></audio>').join('') : '<p class="text-center text-muted">Нет голосовых</p>';
+            } else {
+                const groups = Object.values(GR).filter(g => g.members && g.members[username]);
+                c.innerHTML = groups.length ? groups.map(g => '<div style="padding:8px;border-bottom:1px solid var(--border);cursor:pointer" onclick="selectChat(\'group\',\'' + g.id + '\');closeModal(\'profileModal\')">👥 ' + g.name + ' (' + Object.keys(g.members).length + ' уч.)</div>').join('') : '<p class="text-center text-muted">Нет общих групп</p>';
+            }
+        }
+
+        // ============================================================
+        // ====================== ГОЛОСОВЫЕ ============================
+        // ============================================================
+        function startRecording() {
+            navigator.mediaDevices.getUserMedia({audio:true}).then(stream => {
+                MR = new MediaRecorder(stream); AC = []; RS = 0;
+                MR.ondataavailable = e => AC.push(e.data);
+                MR.onstop = async () => {
+                    const blob = new Blob(AC, {type:'audio/webm'}); const fd = new FormData(); fd.append('file', blob, 'voice.webm');
+                    try { const r = await fetch('/api/upload', {method:'POST', body:fd}); const d = await r.json(); if (d.url) ws.send(JSON.stringify({type:'msg', text:'🎤 Голосовое', file:d.url, to:CH?.id})); } catch(e) { toast('❌ Ошибка'); }
+                };
+                MR.start();
+                document.getElementById('voiceBtn').classList.add('recording');
+                document.getElementById('recordingOverlay').classList.remove('hidden');
+                RT = setInterval(() => { RS++; document.getElementById('recordingTime').textContent = Math.floor(RS/60).toString().padStart(2,'0') + ':' + (RS%60).toString().padStart(2,'0'); }, 1000);
+                document.getElementById('voiceBtn').onmouseup = document.getElementById('voiceBtn').ontouchend = () => { MR.stop(); document.getElementById('voiceBtn').classList.remove('recording'); document.getElementById('recordingOverlay').classList.add('hidden'); clearInterval(RT); };
+            }).catch(() => toast('❌ Нет доступа к микрофону'));
+        }
+
+        // ============================================================
+        // ====================== ФАЙЛЫ ================================
+        // ============================================================
+        async function handleFileUpload(event) {
+            const file = event.target.files[0]; if (!file || !CH) return;
+            const fd = new FormData(); fd.append('file', file);
+            try { const r = await fetch('/api/upload', {method:'POST', body:fd}); const d = await r.json(); if (d.url) ws.send(JSON.stringify({type:'msg', text:'📷 ' + file.name, file:d.url, to:CH?.id})); } catch(e) { toast('❌ Ошибка'); }
+            event.target.value = '';
+        }
+
+        function viewMedia(url, type) {
+            const viewer = document.createElement('div');
+            viewer.className = 'media-viewer';
+            viewer.onclick = () => viewer.remove();
+            if (type === 'image') { const img = document.createElement('img'); img.src = url; viewer.appendChild(img); }
+            else { const vid = document.createElement('video'); vid.src = url; vid.controls = true; viewer.appendChild(vid); vid.play(); }
+            document.body.appendChild(viewer);
+        }
+
+        // ============================================================
+        // ====================== МОДАЛЬНЫЕ ОКНА ======================
+        // ============================================================
+        function showCreateGroupModal() { document.getElementById('createGroupModal').classList.remove('hidden'); }
+        function showSearchModal() { document.getElementById('searchModal').classList.remove('hidden'); }
+        function showAddFriendModal() { const u = prompt('Введите @username друга:'); if (u && u !== U) { FL[u] = {}; saveFL(); ws.send(JSON.stringify({type:'friend', username:u})); updateChatList(); } }
+        function showSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+            document.getElementById('settingsName').value = UP.name || '';
+            document.getElementById('settingsUsername').value = U || '';
+            document.getElementById('settingsBio').value = UP.bio || '';
+            document.getElementById('settingsAvatar').value = UP.avatar || '';
+            updateThemeSelect(); updateSettingsUI();
+        }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function closeAllModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden')); }
+        function createGroup() { const n = document.getElementById('groupNameInput').value.trim(); if (n) { ws.send(JSON.stringify({type:'create_group', name:n})); closeModal('createGroupModal'); } }
+        function saveProfile() {
+            const n = document.getElementById('settingsName').value.trim(); const u = document.getElementById('settingsUsername').value.trim();
+            const b = document.getElementById('settingsBio').value.trim(); const a = document.getElementById('settingsAvatar').value.trim();
+            if (!n || !u) return toast('⚠️ Имя и username обязательны');
+            ws.send(JSON.stringify({type:'update_profile', name:n, username:u, bio:b, avatar:a}));
+            closeModal('settingsModal');
+        }
+        async function searchMessages() {
+            const q = document.getElementById('searchQuery').value.trim(); const t = document.getElementById('searchType').value; if (!q) return;
+            try {
+                const r = await fetch('/api/search_messages', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:U, query:q, type:t})});
+                const results = await r.json();
+                document.getElementById('searchResults').innerHTML = results.length ? results.map(m => '<div style="padding:8px;border-bottom:1px solid var(--border)"><b>' + m.from + '</b>: ' + (m.text||'').substring(0,50) + '<br><small>' + new Date(m.timestamp||m.time).toLocaleString('ru-RU') + '</small></div>').join('') : '<div class="text-center text-muted" style="padding:20px">Ничего не найдено</div>';
+            } catch(e) { toast('❌ Ошибка'); }
+        }
+
+        // ============================================================
+        // ====================== НАСТРОЙКИ ============================
+        // ============================================================
+        function toggleTheme() { const themes = ['light','dark','midnight','forest']; const idx = themes.indexOf(ST.theme); applyTheme(themes[(idx+1)%themes.length]); ws.send(JSON.stringify({type:'settings', data:{theme:ST.theme}})); }
+        function toggleHideLastSeen() { ST.hideLastSeen = !ST.hideLastSeen; ws.send(JSON.stringify({type:'settings', data:{hideLastSeen:ST.hideLastSeen}})); updateSettingsUI(); }
+        function toggleNotifications() { ST.notifications = !ST.notifications; localStorage.setItem('nme_settings', JSON.stringify(ST)); updateSettingsUI(); }
+        function updateSettingsUI() {
+            const tt = document.getElementById('themeToggle'); if (tt) tt.classList.toggle('on', ST.theme === 'dark');
+            const ht = document.getElementById('hideLastSeenToggle'); if (ht) ht.classList.toggle('on', ST.hideLastSeen);
+            const nt = document.getElementById('notifToggle'); if (nt) nt.classList.toggle('on', ST.notifications);
+        }
+
+        // ============================================================
+        // ====================== УТИЛИТЫ ==============================
+        // ============================================================
+        function showChatInfo() { if (CH?.type === 'user') toast('Чат с @' + CH.id + ' · ' + (ON[CH.id] ? 'В сети' : 'Не в сети')); }
+        function logout() { localStorage.removeItem('nme_session'); U = null; CH = null; MS = {}; GR = {}; document.getElementById('chatScreen').classList.remove('active'); document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('activeChat').classList.add('hidden'); document.getElementById('activeChat').style.display = 'none'; document.getElementById('emptyChat').classList.remove('hidden'); }
+        function toast(msg) { const container = document.getElementById('toastContainer'); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; container.appendChild(t); setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 2500); }
+        function showErr(id, msg) { const e = document.getElementById(id); if (e) { e.textContent = msg; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 3000); } }
+
+        init();
+    </script>
+</body>
+</html>
